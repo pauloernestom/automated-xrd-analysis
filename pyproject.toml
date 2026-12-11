@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "automated-xrd-analysis"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reproducible isolated XRD peak analysis"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.6", "pandas>=1.5"]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.6", "pandas>=1.5", "h5py", "gemmi", "pillow"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ipykernel", "nbconvert"]
