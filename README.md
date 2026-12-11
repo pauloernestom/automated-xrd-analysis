@@ -37,6 +37,14 @@ The deterministic synthetic example contains three separated peaks at 14.1, 28.4
 
 Synthetic validation is not experimental validation. Independent peak fitting is unsuitable for strongly overlapping reflections; the baseline window is sampling dependent. Covariance-derived errors are approximate and exclude calibration and systematic uncertainties. Fit failures may raise exceptions. No instrumental broadening correction, phase identification, lattice refinement or GSAS-II integration is implemented yet. Synthetic peak positions are illustrative, not a phase reference.
 
+## Experimental analysis (0.2.0)
+
+Use `from xrd_analysis.experimental import read_pattern, read_area_ascii, integrate_area, read_bitmap` for XY, PANalytical CSV, Bruker RAW4 text, profile ASCII text, 2D ASC, BMP and the specific HDF5 entry/data layout. ASC integration sums selected gamma rows; it is not a reciprocal-space or solid-angle correction. BMP is display only. HDF5 layouts other than the documented layout are not supported.
+
+Use `from xrd_analysis.wh import fit_reflections, williamson_hall, adjust_angles`. Select isolated reflections of the same phase. Widths are FWHM in degrees; wavelength is Å; size is nm; strain is dimensionless. Regression uses 4 sin(theta). Instrumental widths are optional, with Gaussian or Lorentzian correction only; uncorrected results are apparent size/strain. Negative intercept gives NaN size. Mixed-profile deconvolution is not implemented. Inspect fit quality and exclude overlapping peaks before regression.
+
+Use `from xrd_analysis.lattice import read_cell` to read CIF cell parameters and uncertainties (None if absent). See notebooks/02_experimental_wh.ipynb. Experimental files remain local and are not published.
+
 ## Roadmap
 
 - [x] Basic text import, peak detection, fitting and d-spacing.
@@ -47,10 +55,4 @@ Synthetic validation is not experimental validation. Independent peak fitting is
 
 Maintainer: Paulo Ernesto Marchezi, PhD. See LICENSE.
 
-## Experimental analysis (0.2.0)
 
-Use `from xrd_analysis.experimental import read_pattern, read_area_ascii, integrate_area, read_bitmap` for XY, PANalytical CSV, Bruker RAW4 text, profile ASCII text, 2D ASC, BMP and the specific HDF5 entry/data layout. ASC integration sums selected gamma rows; it is not a reciprocal-space or solid-angle correction. BMP is display only. HDF5 layouts other than the documented layout are not supported.
-
-Use `from xrd_analysis.wh import fit_reflections, williamson_hall, adjust_angles`. Select isolated reflections of the same phase. Widths are FWHM in degrees; wavelength is Å; size is nm; strain is dimensionless. Regression uses 4 sin(theta). Instrumental widths are optional, with Gaussian or Lorentzian correction only; uncorrected results are apparent size/strain. Negative intercept gives NaN size. Mixed-profile deconvolution is not implemented. Inspect fit quality and exclude overlapping peaks before regression.
-
-Use `from xrd_analysis.lattice import read_cell` to read CIF cell parameters and uncertainties (None if absent). See notebooks/02_experimental_wh.ipynb. Experimental files remain local and are not published.
