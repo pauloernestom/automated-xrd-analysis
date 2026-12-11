@@ -1,52 +1,48 @@
 # Automated XRD Analysis
 
-> **Status: planned / documentation only.** No implementation or validated results are claimed yet.
+Version 0.1.0 — initial implementation for isolated diffraction peaks.
 
-## Objective
+## Installation
 
-Build reproducible diffraction analysis for semiconductor thin films and powders.
+Use Python 3.10+ in a virtual environment.
 
-## Planned technology stack
-
-NumPy, SciPy, pandas, Matplotlib, GSAS-II (optional).
-
-## Initial scientific case study
-
-Synthetic patterns with known peak centers, widths and noise; openly licensed experimental patterns later.
-
-## Development roadmap
-
-- [ ] **M1:** Import XY/CSV data and validate units.
-- [ ] **M2:** estimate background and detect peaks.
-- [ ] **M3:** fit pseudo-Voigt profiles with uncertainty.
-- [ ] **M4:** calculate d-spacings and compare candidate phases.
-- [ ] **M5:** integrate GSAS-II and document instrument calibration.
-
-## Scientific validation and acceptance criteria
-
-Recover synthetic peak parameters within predefined tolerances; report residuals and uncertainty; distinguish peak matching from quantitative phase refinement.
-
-## Proposed repository structure
-
-```text
-src/          # reusable implementation
-notebooks/    # executable examples and explanations
-tests/        # numerical and software regression tests
-data/         # small synthetic or licensed inputs and provenance
-examples/     # reproducible workflows
-docs/         # methodology and validation notes
+```bash
+git clone https://github.com/pauloernestom/automated-xrd-analysis.git
+cd automated-xrd-analysis
+python -m pip install -e ".[dev]"
+python data/generate_synthetic.py
+pytest -q
 ```
 
-## Reproducibility
+Open notebooks/01_synthetic_analysis.ipynb in VS Code and select the environment as the Jupyter kernel.
 
-The first implementation milestone will establish installation instructions, dependency versions, example inputs and test commands. Notebooks will support VS Code/Jupyter. Record units, random seeds where applicable, numerical settings and data provenance. Do not commit credentials, confidential research data or large generated outputs.
+## Example
 
-## Planned deliverables
+```python
+from xrd_analysis import load_pattern, analyze
+x, y = load_pattern("data/synthetic.csv", delimiter=",", skiprows=1)
+results = analyze(x, y, prominence=50, half_window=1.0, wavelength=1.5406)
+print(results)
+```
 
-A documented runnable workflow, automated tests, a reproducible case study and a versioned release with clearly stated scientific limitations.
+## Method
 
-## Maintainer
+Inputs are increasing 2theta in degrees and intensity. A rolling 20th percentile (101 points) estimates the baseline for peak detection. Each detected peak is fitted independently to a height-normalized pseudo-Voigt profile plus a local linear baseline using bounded nonlinear least squares. The output includes center, height, FWHM, Lorentzian mixing fraction, approximate center standard error, d-spacing in angstroms and local residual RMSE. Bragg's law assumes first order diffraction. Adjust wavelength, prominence and window for the instrument and sampling.
 
-Paulo Ernesto Marchezi, PhD — [scientific computing portfolio](https://github.com/pauloernestom).
+## Numerical validation
 
-See the repository LICENSE for licensing terms.
+The deterministic synthetic example contains three separated peaks at 14.1, 28.4 and 40.5 degrees with FWHM 0.24, 0.32 and 0.28 degrees. Acceptance thresholds: center error below 0.01 degrees, FWHM error below 0.02 degrees and local RMSE below 4 intensity units. Tests also cover Bragg's law, profile half maximum, CSV round-trip and invalid angles/order. GitHub Actions is configured to run tests and execute the notebook on Python 3.10–3.12.
+
+## Limitations
+
+Synthetic validation is not experimental validation. Independent peak fitting is unsuitable for strongly overlapping reflections; the baseline window is sampling dependent. Covariance-derived errors are approximate and exclude calibration and systematic uncertainties. Fit failures may raise exceptions. No instrumental broadening correction, phase identification, lattice refinement or GSAS-II integration is implemented yet. Synthetic peak positions are illustrative, not a phase reference.
+
+## Roadmap
+
+- [x] Basic text import, peak detection, fitting and d-spacing.
+- [x] Deterministic synthetic generator, example notebook and regression tests.
+- [ ] Improve fit diagnostics, overlapping peaks and uncertainty handling.
+- [ ] Add reference phase matching and instrument calibration.
+- [ ] Integrate GSAS-II and validate against licensed experimental datasets.
+
+Maintainer: Paulo Ernesto Marchezi, PhD. See LICENSE.
